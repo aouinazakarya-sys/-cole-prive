@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>برنامج تسيير مؤسسة خاصة - نموذج HTML</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { direction: rtl; }
+    .container { max-width: 1100px; }
+    .table-wrap { max-height: 400px; overflow:auto; }
+    .required::after { content: " *"; color: #d00; }
+  </style>
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <header class="d-flex align-items-center mb-4">
+      <div class="me-auto">
+        <h2 class="mb-0">نظام بسيط لتسيير مدرسة خاصة</h2>
+        <small class="text-muted">نموذج HTML/JS يعمل محلياً (localStorage)</small>
+      </div>
+      <div>
+        <button id="exportBtn" class="btn btn-outline-primary btn-sm">تصدير JSON</button>
+        <button id="importBtn" class="btn btn-outline-success btn-sm">استيراد JSON</button>
+      </div>
+    </header>
+
+    <nav>
+      <div class="nav nav-tabs mb-3" role="tablist">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#studentsTab">التلاميذ</button>
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#teachersTab">الأساتذة</button>
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#classesTab">الأقسام</button>
+      </div>
+    </nav>
+
+    <div class="tab-content">
+      <!-- Students Tab -->
+      <div class="tab-pane fade show active" id="studentsTab">
+        <div class="card mb-3">
+          <div class="card-body">
+            <form id="studentForm" class="row g-2 align-items-end">
+              <input type="hidden" id="studentId">
+              <div class="col-md-3">
+                <label class="form-label required">الاسم</label>
+                <input id="studentName" class="form-control" required>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label required">العمر</label>
+                <input id="studentAge" type="number" min="3" class="form-control" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">القسم</label>
+                <select id="studentClass" class="form-select"></select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">ملاحظات</label>
+                <input id="studentNotes" class="form-control">
+              </div>
+              <div class="col-md-1">
+                <button class="btn btn-primary w-100" id="studentSaveBtn" type="submit">حفظ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="d-flex mb-2">
+          <input id="studentSearch" class="form-control me-2" placeholder="بحث عن تلميذ بالاسم أو القسم">
+          <button id="studentClearSearch" class="btn btn-outline-secondary">مسح</button>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>الاسم</th><th>العمر</th><th>القسم</th><th>ملاحظات</th><th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teachers Tab -->
+      <div class="tab-pane fade" id="teachersTab">
+        <div class="card mb-3">
+          <div class="card-body">
+            <form id="teacherForm" class="row g-2 align-items-end">
+              <input type="hidden" id="teacherId">
+              <div class="col-md-4">
+                <label class="form-label required">الاسم</label>
+                <input id="teacherName" class="form-control" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">المادة</label>
+                <input id="teacherSubject" class="form-control">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">هاتف</label>
+                <input id="teacherPhone" class="form-control">
+              </div>
+              <div class="col-md-1">
+                <button class="btn btn-primary w-100" id="teacherSaveBtn" type="submit">حفظ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="d-flex mb-2">
+          <input id="teacherSearch" class="form-control me-2" placeholder="بحث عن أستاذ بالاسم أو المادة">
+          <button id="teacherClearSearch" class="btn btn-outline-secondary">مسح</button>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+              <thead class="table-light">
+                <tr><th>الاسم</th><th>المادة</th><th>هاتف</th><th>إجراءات</th></tr>
+              </thead>
+              <tbody id="teachersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classes Tab -->
+      <div class="tab-pane fade" id="classesTab">
+        <div class="card mb-3">
+          <div class="card-body">
+            <form id="classForm" class="row g-2 align-items-end">
+              <input type="hidden" id="classId">
+              <div class="col-md-5">
+                <label class="form-label required">اسم القسم</label>
+                <input id="className" class="form-control" required>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">وصف</label>
+                <input id="classDesc" class="form-control">
+              </div>
+              <div class="col-md-2">
+                <button class="btn btn-primary w-100" id="classSaveBtn" type="submit">حفظ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="d-flex mb-2">
+          <input id="classSearch" class="form-control me-2" placeholder="بحث عن قسم">
+          <button id="classClearSearch" class="btn btn-outline-secondary">مسح</button>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+              <thead class="table-light">
+                <tr><th>القسم</th><th>الوصف</th><th>إجراءات</th></tr>
+              </thead>
+              <tbody id="classesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">استيراد بيانات (JSON)</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>ألصق JSON هنا أو اختر ملف .json</p>
+            <textarea id="importTextarea" class="form-control" rows="8" placeholder='{"students":[], "teachers":[], "classes":[]}'></textarea>
+            <div class="mt-3">
+              <input id="importFile" type="file" accept=".json" class="form-control">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="doImport" class="btn btn-success">استيراد</button>
+            <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // نموذج بيانات مخزنة في localStorage تحت المفتاح 'schoolData'
+    const STORAGE_KEY = 'schoolData_v1';
+
+    // DOM عناصر
+    const studentsTable = document.getElementById('studentsTable');
+    const teachersTable = document.getElementById('teachersTable');
+    const classesTable = document.getElementById('classesTable');
+
+    // Forms fields
+    const studentForm = document.getElementById('studentForm');
+    const studentId = document.getElementById('studentId');
+    const studentName = document.getElementById('studentName');
+    const studentAge = document.getElementById('studentAge');
+    const studentClass = document.getElementById('studentClass');
+    const studentNotes = document.getElementById('studentNotes');
+    const studentSearch = document.getElementById('studentSearch');
+    const studentClearSearch = document.getElementById('studentClearSearch');
+
+    const teacherForm = document.getElementById('teacherForm');
+    const teacherId = document.getElementById('teacherId');
+    const teacherName = document.getElementById('teacherName');
+    const teacherSubject = document.getElementById('teacherSubject');
+    const teacherPhone = document.getElementById('teacherPhone');
+    const teacherSearch = document.getElementById('teacherSearch');
+    const teacherClearSearch = document.getElementById('teacherClearSearch');
+
+    const classForm = document.getElementById('classForm');
+    const classId = document.getElementById('classId');
+    const className = document.getElementById('className');
+    const classDesc = document.getElementById('classDesc');
+    const classSearch = document.getElementById('classSearch');
+    const classClearSearch = document.getElementById('classClearSearch');
+
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importModal = new bootstrap.Modal(document.getElementById('importModal'));
+    const importTextarea = document.getElementById('importTextarea');
+    const importFile = document.getElementById('importFile');
+    const doImport = document.getElementById('doImport');
+
+    // حالة التطبيق
+    let data = { students: [], teachers: [], classes: [] };
+
+    // مساعدات
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { data = JSON.parse(raw); } catch(e) { data = {students:[],teachers:[],classes:[]}; }
+      } else {
+        // إضافة بيانات تجريبية أول مرة
+        data = {
+          classes: [{id:uid(), name:'السنة الأولى', desc:'الفصل 1'}],
+          teachers: [{id:uid(), name:'محمد علي', subject:'رياضيات', phone:'0123456789'}],
+          students: [{id:uid(), name:'سارة أحمد', age:10, classId: null, notes:'ممتازة'}]
+        };
+        saveData();
+      }
+    }
+
+    // إعادة ملء قائمة الأقسام في select
+    function refreshClassOptions() {
+      studentClass.innerHTML = '<option value="">-- بدون --</option>';
+      data.classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        studentClass.appendChild(opt);
+      });
+    }
+
+    // رندر الجداول
+    function renderStudents(filter='') {
+      studentsTable.innerHTML = '';
+      const list = data.students.filter(s => {
+        const className = data.classes.find(c=>c.id===s.classId)?.name || '';
+        const q = filter.trim().toLowerCase();
+        return !q || (s.name && s.name.toLowerCase().includes(q)) || (className.toLowerCase().includes(q));
+      });
+      list.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(s.name)}</td>
+          <td>${s.age || ''}</td>
+          <td>${escapeHtml(data.classes.find(c=>c.id===s.classId)?.name || '')}</td>
+          <td>${escapeHtml(s.notes || '')}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" data-id="${s.id}" data-action="edit">تعديل</button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${s.id}" data-action="delete">حذف</button>
+          </td>`;
+        studentsTable.appendChild(tr);
+      });
+    }
+
+    function renderTeachers(filter='') {
+      teachersTable.innerHTML = '';
+      const list = data.teachers.filter(t => {
+        const q = filter.trim().toLowerCase();
+        return !q || (t.name && t.name.toLowerCase().includes(q)) || (t.subject && t.subject.toLowerCase().includes(q));
+      });
+      list.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(t.name)}</td>
+          <td>${escapeHtml(t.subject || '')}</td>
+          <td>${escapeHtml(t.phone || '')}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" data-id="${t.id}" data-action="edit">تعديل</button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${t.id}" data-action="delete">حذف</button>
+          </td>`;
+        teachersTable.appendChild(tr);
+      });
+    }
+
+    function renderClasses(filter='') {
+      classesTable.innerHTML = '';
+      const list = data.classes.filter(c => {
+        const q = filter.trim().toLowerCase();
+        return !q || (c.name && c.name.toLowerCase().includes(q));
+      });
+      list.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(c.desc || '')}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" data-id="${c.id}" data-action="edit">تعديل</button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${c.id}" data-action="delete">حذف</button>
+          </td>`;
+        classesTable.appendChild(tr);
+      });
+    }
+
+    // أحداث الحفظ للنماذج
+    studentForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = studentId.value || uid();
+      const obj = {
+        id,
+        name: studentName.value.trim(),
+        age: Number(studentAge.value) || null,
+        classId: studentClass.value || null,
+        notes: studentNotes.value.trim()
+      };
+      const idx = data.students.findIndex(s=>s.id===id);
+      if (idx >= 0) data.students[idx] = obj; else data.students.push(obj);
+      saveData(); clearStudentForm(); renderStudents(studentSearch.value); 
+    });
+
+    teacherForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = teacherId.value || uid();
+      const obj = {
+        id,
+        name: teacherName.value.trim(),
+        subject: teacherSubject.value.trim(),
+        phone: teacherPhone.value.trim()
+      };
+      const idx = data.teachers.findIndex(t=>t.id===id);
+      if (idx >= 0) data.teachers[idx] = obj; else data.teachers.push(obj);
+      saveData(); clearTeacherForm(); renderTeachers(teacherSearch.value);
+    });
+
+    classForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = classId.value || uid();
+      const obj = { id, name: className.value.trim(), desc: classDesc.value.trim() };
+      const idx = data.classes.findIndex(c=>c.id===id);
+      if (idx >= 0) data.classes[idx] = obj; else data.classes.push(obj);
+      saveData(); clearClassForm(); refreshClassOptions(); renderClasses(classSearch.value); renderStudents(studentSearch.value);
+    });
+
+    // مساعدة مسح/تعبئة النماذج
+    function clearStudentForm() {
+      studentId.value = ''; studentName.value = ''; studentAge.value = ''; studentClass.value = ''; studentNotes.value = '';
+    }
+    function clearTeacherForm() {
+      teacherId.value = ''; teacherName.value = ''; teacherSubject.value=''; teacherPhone.value='';
+    }
+    function clearClassForm() {
+      classId.value = ''; className.value = ''; classDesc.value = '';
+    }
+
+    // ضغط أزرار التعديل والحذف على الجداول
+    studentsTable.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = btn.dataset.id; const action = btn.dataset.action;
+      if (action === 'edit') {
+        const s = data.students.find(x=>x.id===id); if(!s) return;
+        studentId.value = s.id; studentName.value = s.name; studentAge.value = s.age || ''; studentClass.value = s.classId || ''; studentNotes.value = s.notes||'';
+        // التبديل إلى تبويب التلاميذ
+        document.querySelector('[data-bs-target="#studentsTab"]').click();
+      } else if (action === 'delete') {
+        if (confirm('هل تريد حذف هذا التلميذ؟')) {
+          data.students = data.students.filter(x=>x.id!==id);
+          saveData(); renderStudents(studentSearch.value);
+        }
+      }
+    });
+
+    teachersTable.addEventListener('click', e => {
+      const btn = e.target.closest('button'); if(!btn) return;
+      const id = btn.dataset.id; const action = btn.dataset.action;
+      if (action === 'edit') {
+        const t = data.teachers.find(x=>x.id===id); if(!t) return;
+        teacherId.value = t.id; teacherName.value = t.name; teacherSubject.value = t.subject||''; teacherPhone.value = t.phone||'';
+        document.querySelector('[data-bs-target="#teachersTab"]').click();
+      } else if (action === 'delete') {
+        if (confirm('هل تريد حذف هذا الأستاذ؟')) {
+          data.teachers = data.teachers.filter(x=>x.id!==id);
+          saveData(); renderTeachers(teacherSearch.value);
+        }
+      }
+    });
+
+    classesTable.addEventListener('click', e => {
+      const btn = e.target.closest('button'); if(!btn) return;
+      const id = btn.dataset.id; const action = btn.dataset.action;
+      if (action === 'edit') {
+        const c = data.classes.find(x=>x.id===id); if(!c) return;
+        classId.value = c.id; className.value = c.name; classDesc.value = c.desc||'';
+        document.querySelector('[data-bs-target="#classesTab"]').click();
+      } else if (action === 'delete') {
+        if (confirm('هل تريد حذف هذا القسم؟ سيتم إزالة ارتباطه من التلاميذ (يبقى السجل دون قسم).')) {
+          data.classes = data.classes.filter(x=>x.id!==id);
+          // إزالة ارتباط الأقسام من التلاميذ المحذوفة أقسامهم
+          data.students = data.students.map(s => ({...s, classId: s.classId === id ? null : s.classId}));
+          saveData(); refreshClassOptions(); renderClasses(classSearch.value); renderStudents(studentSearch.value);
+        }
+      }
+    });
+
+    // بحث/مسح
+    studentSearch.addEventListener('input', ()=>renderStudents(studentSearch.value));
+    studentClearSearch.addEventListener('click', ()=>{ studentSearch.value=''; renderStudents(''); });
+
+    teacherSearch.addEventListener('input', ()=>renderTeachers(teacherSearch.value));
+    teacherClearSearch.addEventListener('click', ()=>{ teacherSearch.value=''; renderTeachers(''); });
+
+    classSearch.addEventListener('input', ()=>renderClasses(classSearch.value));
+    classClearSearch.addEventListener('click', ()=>{ classSearch.value=''; renderClasses(''); });
+
+    // تصدير واستيراد
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'school-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener('click', () => {
+      importTextarea.value = ''; importFile.value = '';
+      importModal.show();
+    });
+
+    importFile.addEventListener('change', (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => importTextarea.value = reader.result;
+      reader.readAsText(f);
+    });
+
+    doImport.addEventListener('click', () => {
+      const txt = importTextarea.value.trim();
+      if (!txt) { alert('لا توجد بيانات للاستيراد'); return; }
+      try {
+        const parsed = JSON.parse(txt);
+        // تحقق بسيط: وجود المجموعات الأساسية
+        parsed.students = Array.isArray(parsed.students) ? parsed.students : [];
+        parsed.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : [];
+        parsed.classes = Array.isArray(parsed.classes) ? parsed.classes : [];
+        data = parsed;
+        saveData(); refreshClassOptions(); renderAll();
+        importModal.hide();
+        alert('تم الاستيراد بنجاح');
+      } catch(e) {
+        alert('خطأ في JSON: ' + e.message);
+      }
+    });
+
+    function renderAll() {
+      refreshClassOptions();
+      renderStudents(studentSearch.value);
+      renderTeachers(teacherSearch.value);
+      renderClasses(classSearch.value);
+    }
+
+    // مساعدة آمنة للعرض
+    function escapeHtml(s) {
+      if (!s && s !== 0) return '';
+      return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    }
+
+    // تهيئة
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
